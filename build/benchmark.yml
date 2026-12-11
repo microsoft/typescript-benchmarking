@@ -479,8 +479,21 @@ jobs:
               settableVariables: none
             displayName: Make native TypeScript executable
 
-          # Installed by ansible/tasks/pyperf.yml.
           - ${{ if not(parameters.USE_HOSTED_RUNNERS) }}:
+              - bash: |
+                  set -exo pipefail
+                  python3 $(Pipeline.Workspace)/typescript-benchmarking/scripts/pruneTaskCache.py
+                target:
+                  commands: restricted
+                  settableVariables: none
+                displayName: Prune old task cache versions
+                env:
+                  AZDO_TASKS_DIR: $(Agent.WorkFolder)/_tasks
+                  AZDO_TASK_CACHE_RETENTION_DAYS: 30
+                  AZDO_TASK_CACHE_KEEP_VERSIONS: 2
+                  AZDO_TASK_CACHE_DRY_RUN: 0
+
+              # Installed by ansible/tasks/pyperf.yml.
               - bash: |
                   set -exo pipefail
                   sudo -n /usr/local/sbin/tsperf-tune-system
